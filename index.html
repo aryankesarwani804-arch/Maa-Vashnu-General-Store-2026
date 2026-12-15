@@ -1,59 +1,268 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Maa Vashnu General Store</title>
-<meta name="description" content="Maa Vashnu General Store - घर बैठे सामान ऑर्डर करें।">
+
 <style>
-:root{--green:#176b45;--pale:#eef7f1;--ink:#183328}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f7faf8;color:var(--ink)}
-header{background:var(--green);color:white;padding:24px 16px;text-align:center}
-header h1{margin:0 0 8px;font-size:27px}header p{margin:0;font-size:14px}
-main{max-width:960px;margin:24px auto;padding:0 16px}
-.intro{background:var(--pale);padding:18px;border-radius:16px;margin-bottom:20px}
-h2{margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px #1231}
-.card img{width:100%;height:210px;object-fit:contain;background:white;padding:10px}
-.info{padding:14px}.info h3{margin:0 0 8px}.muted{color:#60736a;font-size:13px}
-.price{font-weight:bold;font-size:21px;color:var(--green);margin:10px 0}
-button,.order{display:inline-block;border:0;border-radius:10px;background:var(--green);color:white;padding:11px 15px;text-decoration:none;font-weight:bold;cursor:pointer}
-footer{text-align:center;padding:24px 16px;color:#60736a;font-size:13px}
+:root{
+--green:#176b45;
+--pale:#eef7f1;
+--ink:#183328;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f7faf8;
+color:var(--ink);
+}
+header{
+background:var(--green);
+color:white;
+padding:18px;
+text-align:center;
+}
+header h2{margin:0 0 8px}
+main{
+max-width:960px;
+margin:24px auto;
+padding:0 16px;
+}
+.intro{
+background:var(--pale);
+padding:18px;
+border-radius:15px;
+margin-bottom:22px;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:16px;
+}
+.card{
+background:white;
+border-radius:16px;
+overflow:hidden;
+box-shadow:0 2px 12px #1231;
+}
+.card img{
+width:100%;
+height:210px;
+object-fit:contain;
+padding:10px;
+}
+.info{padding:14px}
+.muted{
+color:#60736a;
+font-size:13px;
+}
+.price{
+font-size:21px;
+font-weight:bold;
+color:var(--green);
+margin:10px 0;
+}
+.qty{
+display:flex;
+align-items:center;
+gap:18px;
+margin:12px 0;
+}
+button{
+background:var(--green);
+color:white;
+border:0;
+border-radius:9px;
+padding:10px 15px;
+font-weight:bold;
+cursor:pointer;
+}
+.qty button{
+font-size:18px;
+padding:6px 15px;
+}
+.total{
+background:white;
+padding:18px;
+border-radius:15px;
+margin-top:22px;
+}
+.billrow{
+display:flex;
+justify-content:space-between;
+padding:9px 0;
+}
+.grand{
+font-size:22px;
+font-weight:bold;
+color:var(--green);
+}
+.send{
+width:100%;
+margin-top:15px;
+font-size:16px;
+}
+footer{
+text-align:center;
+padding:24px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-  <h1>Maa Vashnu General Store</h1>
-  <p>आपकी रोज़मर्रा की ज़रूरतों की दुकान</p>
+<h2>Maa Vashnu General Store</h2>
+<p>आपकी रोज़मर्रा की ज़रूरतों की दुकान</p>
 </header>
+
 <main>
-  <section class="intro">
-    <h2>घर बैठे ऑर्डर करें</h2>
-    <p>अपना सामान चुनें और WhatsApp पर ऑर्डर भेजें।</p>
-  </section>
-  <h2>हमारे प्रोडक्ट</h2>
-  <section class="grid">
-    <article class="card">
-      <img src="balaji-cookies.jpg" alt="Om Shubh Balaji Cookies 225 ग्राम">
-      <div class="info">
-        <h3>Om Shubh Balaji Cookies</h3>
-        <div class="muted">कैटेगरी: बिस्किट · पैक: 225 ग्राम · MRP ₹60</div>
-        <div class="price">₹35</div>
-        <a class="order" href="https://wa.me/919005594412?text=Namaste%2C%20mujhe%20Om%20Shubh%20Balaji%20Cookies%20%28225g%29%20chahiye." target="_blank" rel="noopener">WhatsApp पर ऑर्डर</a>
-      </div>
-    </article>
-    <article class="card">
-      <img src="chikki.jpg" alt="Chikki का डिब्बा">
-      <div class="info">
-        <h3>Chikki</h3>
-        <div class="muted">कैटेगरी: Snacks · पैक: 1 डिब्बा</div>
-        <div class="price">₹150</div>
-        <a class="order" href="https://wa.me/919005594412?text=Namaste%2C%20mujhe%20Chikki%20ka%20ek%20dibba%20chahiye." target="_blank" rel="noopener">WhatsApp पर ऑर्डर</a>
-      </div>
-    </article>
-  </section>
+
+<section class="intro">
+<h3>घर बैठे ऑर्डर करें</h3>
+<p>अपना सामान चुनें और WhatsApp पर ऑर्डर भेजें।</p>
+</section>
+
+<h3>हमारे प्रोडक्ट</h3>
+
+<section class="grid">
+
+<article class="card">
+<img src="balaji-cookies.jpg" alt="Balaji Cookies">
+<div class="info">
+<h3>Om Shubh Balaji Cookies</h3>
+<div class="muted">कैटेगरी: बिस्किट · पैक: 225 ग्राम · MRP ₹60</div>
+<div class="price">₹35</div>
+
+<div class="qty">
+<button onclick="changeQty(0,-1)">−</button>
+<span id="q0">0</span>
+<button onclick="changeQty(0,1)">+</button>
+</div>
+
+<strong>कुल: ₹<span id="t0">0</span></strong>
+</div>
+</article>
+
+<article class="card">
+<img src="chikki.jpg" alt="Chikki">
+<div class="info">
+<h3>Chikki</h3>
+<div class="muted">कैटेगरी: Snacks · पैक: 1 डिब्बा</div>
+<div class="price">₹150</div>
+
+<div class="qty">
+<button onclick="changeQty(1,-1)">−</button>
+<span id="q1">0</span>
+<button onclick="changeQty(1,1)">+</button>
+</div>
+
+<strong>कुल: ₹<span id="t1">0</span></strong>
+</div>
+</article>
+
+</section>
+
+<section class="total">
+<h3>आपका बिल</h3>
+
+<div class="billrow">
+<span>Cookies</span>
+<span>₹<span id="b0">0</span></span>
+</div>
+
+<div class="billrow">
+<span>Chikki</span>
+<span>₹<span id="b1">0</span></span>
+</div>
+
+<hr>
+
+<div class="billrow grand">
+<span>Grand Total</span>
+<span>₹<span id="grand">0</span></span>
+</div>
+
+<button class="send" onclick="sendOrder()">
+WhatsApp पर पूरा ऑर्डर भेजें
+</button>
+
+</section>
 </main>
+
 <footer>© Maa Vashnu General Store</footer>
+
+<script>
+
+const products=[
+{name:"Om Shubh Balaji Cookies (225g)",price:35},
+{name:"Chikki (1 डिब्बा)",price:150}
+];
+
+let qty=[0,0];
+
+function changeQty(i,n){
+
+qty[i]=Math.max(0,qty[i]+n);
+
+let amount=qty[i]*products[i].price;
+
+document.getElementById("q"+i).textContent=qty[i];
+document.getElementById("t"+i).textContent=amount;
+document.getElementById("b"+i).textContent=amount;
+
+let grand=0;
+
+for(let j=0;j<products.length;j++){
+grand+=qty[j]*products[j].price;
+}
+
+document.getElementById("grand").textContent=grand;
+}
+
+function sendOrder(){
+
+let selected=products.map((p,i)=>({
+name:p.name,
+price:p.price,
+qty:qty[i]
+})).filter(p=>p.qty>0);
+
+if(selected.length===0){
+alert("पहले सामान चुनें!");
+return;
+}
+
+let grand=0;
+
+let msg="Namaste Maa Vashnu General Store!\n";
+msg+="Mera Order:\n\n";
+
+selected.forEach(p=>{
+
+let amount=p.price*p.qty;
+grand+=amount;
+
+msg+=p.name+"\n";
+msg+="Rate: Rs."+p.price+"\n";
+msg+="Quantity: "+p.qty+"\n";
+msg+="Total: Rs."+amount+"\n\n";
+
+});
+
+msg+="--------------------\n";
+msg+="Grand Total: Rs."+grand;
+
+let url="https://wa.me/919005594412?text="
++encodeURIComponent(msg);
+
+window.open(url,"_blank");
+
+}
+
+</script>
 </body>
 </html>

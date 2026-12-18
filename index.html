@@ -194,9 +194,20 @@ WhatsApp पर पूरा ऑर्डर भेजें
 </main>
 
 <footer>© Maa Vashnu General Store</footer>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDWB2WB4mWkCzcSHfS7_8gC835tRW8bQnA",
+  authDomain: "maa-vashnu-general-store-8a351.firebaseapp.com",
+  projectId: "maa-vashnu-general-store-8a351",
+  storageBucket: "maa-vashnu-general-store-8a351.firebasestorage.app",
+  messagingSenderId: "370090025520",
+  appId: "1:370090025520:web:d5616b02620e3cbef8c3f5"
+};
 
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 const products=[
 {name:"Om Shubh Balaji Cookies (225g)",price:35},
 {name:"Chikki (1 डिब्बा)",price:150}

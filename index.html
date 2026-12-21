@@ -108,7 +108,15 @@ font-size:16px;
 footer{
 text-align:center;
 padding:24px;
-}
+}.search-box{
+  width:100%;
+  padding:14px;
+  border:2px solid #176b45;
+  border-radius:12px;
+  font-size:16px;
+  margin:10px 0 20px;
+  outline:none;
+  }
 </style>
 </head>
 
@@ -127,7 +135,12 @@ padding:24px;
 </section>
 
 <h3>हमारे प्रोडक्ट</h3>
-
+<input
+  type="search"
+  id="productSearch"
+  class="search-box"
+  placeholder="🔍 सामान खोजें..."
+>
 <section class="grid">
 
 <article class="card">
@@ -272,7 +285,19 @@ let url="https://wa.me/919005594412?text="
 
 window.open(url,"_blank");
 
-}
+}document.getElementById("productSearch")
+.addEventListener("input",function(){
+
+  let search=this.value.toLowerCase();
+
+  document.querySelectorAll(".card").forEach(card=>{
+    card.style.display=
+      card.textContent.toLowerCase().includes(search)
+      ? ""
+      : "none";
+  });
+
+});
 
 </script>
 </body>

@@ -5,210 +5,98 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Maa Vashnu General Store</title>
-
 <style>
-:root{
---green:#176b45;
---pale:#eef7f1;
---ink:#183328;
-}
 *{box-sizing:border-box}
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#f7faf8;
-color:var(--ink);
-}
-header{
-background:var(--green);
-color:white;
-padding:18px;
-text-align:center;
-}
-header h2{margin:0 0 8px}
-main{
-max-width:960px;
-margin:24px auto;
-padding:0 16px;
-}
-.intro{
-background:var(--pale);
-padding:18px;
-border-radius:15px;
-margin-bottom:22px;
-}
-.grid{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-gap:16px;
-}
-.card{
-background:white;
-border-radius:16px;
-overflow:hidden;
-box-shadow:0 2px 12px #1231;
-}
-.card img{
-width:100%;
-height:210px;
-object-fit:contain;
-padding:10px;
-}
-.info{padding:14px}
-.muted{
-color:#60736a;
-font-size:13px;
-}
-.price{
-font-size:21px;
-font-weight:bold;
-color:var(--green);
-margin:10px 0;
-}
-.qty{
-display:flex;
-align-items:center;
-gap:18px;
-margin:12px 0;
-}
-button{
-background:var(--green);
-color:white;
-border:0;
-border-radius:9px;
-padding:10px 15px;
-font-weight:bold;
-cursor:pointer;
-}
-.qty button{
-font-size:18px;
-padding:6px 15px;
-}
-.total{
-background:white;
-padding:18px;
-border-radius:15px;
-margin-top:22px;
-}
-.billrow{
-display:flex;
-justify-content:space-between;
-padding:9px 0;
-}
-.grand{
-font-size:22px;
-font-weight:bold;
-color:var(--green);
-}
-.send{
-width:100%;
-margin-top:15px;
-font-size:16px;
-}
-footer{
-text-align:center;
-padding:24px;
-}.search-box{
-  width:100%;
-  padding:14px;
-  border:2px solid #176b45;
-  border-radius:12px;
-  font-size:16px;
-  margin:10px 0 20px;
-  outline:none;
-  }
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f4;color:#222}
+header{background:#176b45;color:white;padding:18px;text-align:center}
+header h2{margin:0 0 6px}
+main{max-width:850px;margin:auto;padding:14px}
+input,select,button{font-size:16px;padding:11px;border-radius:7px;border:1px solid #ccc}
+input,select{width:100%;margin:6px 0}
+button{border:0;background:#176b45;color:white;cursor:pointer;margin:4px}
+.search{margin:12px 0}
+.product{background:white;border-radius:10px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center;box-shadow:0 1px 5px #ddd}
+.product img{width:85px;height:85px;object-fit:contain;border-radius:7px;background:#eee}
+.details{flex:1;min-width:0}
+.details h3{margin:3px 0}
+.price{color:#176b45;font-weight:bold}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty button{padding:5px 12px}
+.panel{background:white;padding:14px;border-radius:10px;margin:14px 0}
+.hidden{display:none}
+.small{font-size:13px;color:#555}
+.danger{background:#b3261e}
+#paymentBox{text-align:center}
+#paymentBox img{width:220px;max-width:90%;height:auto}
+hr{border:0;border-top:1px solid #ddd;margin:14px 0}
 </style>
 </head>
-
 <body>
 
 <header>
-<h2>Maa Vashnu General Store</h2>
-<p>आपकी रोज़मर्रा की ज़रूरतों की दुकान</p>
+<h2>माँ वष्णु जनरल स्टोर</h2>
+<div>घर बैठे सामान ऑर्डर करें</div>
 </header>
 
 <main>
+<input class="search" id="search" placeholder="सामान खोजें..." oninput="renderProducts()">
 
-<section class="intro">
-<h3>घर बैठे ऑर्डर करें</h3>
-<p>अपना सामान चुनें और WhatsApp पर ऑर्डर भेजें।</p>
-</section>
-
-<h3>हमारे प्रोडक्ट</h3>
-<input
-  type="search"
-  id="productSearch"
-  class="search-box"
-  placeholder="🔍 सामान खोजें..."
->
-<section class="grid">
-
-<article class="card">
-<img src="balaji-cookies.jpg" alt="Balaji Cookies">
-<div class="info">
-<h3>Om Shubh Balaji Cookies</h3>
-<div class="muted">कैटेगरी: बिस्किट · पैक: 225 ग्राम · MRP ₹60</div>
-<div class="price">₹35</div>
-
-<div class="qty">
-<button onclick="changeQty(0,-1)">−</button>
-<span id="q0">0</span>
-<button onclick="changeQty(0,1)">+</button>
+<div id="products">
+लोड हो रहा है...
 </div>
 
-<strong>कुल: ₹<span id="t0">0</span></strong>
-</div>
-</article>
-
-<article class="card">
-<img src="chikki.jpg" alt="Chikki">
-<div class="info">
-<h3>Chikki</h3>
-<div class="muted">कैटेगरी: Snacks · पैक: 1 डिब्बा</div>
-<div class="price">₹150</div>
-
-<div class="qty">
-<button onclick="changeQty(1,-1)">−</button>
-<span id="q1">0</span>
-<button onclick="changeQty(1,1)">+</button>
-</div>
-
-<strong>कुल: ₹<span id="t1">0</span></strong>
-</div>
-</article>
-
-</section>
-
-<section class="total">
+<div class="panel">
 <h3>आपका बिल</h3>
-
-<div class="billrow">
-<span>Cookies</span>
-<span>₹<span id="b0">0</span></span>
+<div id="cart">अभी कोई सामान नहीं चुना गया है।</div>
+<h3 id="grandTotal">कुल: ₹0</h3>
+<button onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
+<p class="small">ऑर्डर भेजने के बाद डिलीवरी के लिए अपनी WhatsApp Live Location भी शेयर करें।</p>
 </div>
 
-<div class="billrow">
-<span>Chikki</span>
-<span>₹<span id="b1">0</span></span>
-</div>
-
+<div id="paymentBox" class="panel hidden">
+<h3>भुगतान करें</h3>
+<p>नीचे दिए गए QR कोड से भुगतान करें।</p>
+<img src="maa-vashnu-payment-qr.jpg" alt="Payment QR Code">
+<p><b>भुगतान करने के बाद पेमेंट का स्क्रीनशॉट WhatsApp पर भेजें।</b></p>
+<button onclick="sendPaymentMessage()">पेमेंट स्क्रीनशॉट भेजें</button>
 <hr>
-
-<div class="billrow grand">
-<span>Grand Total</span>
-<span>₹<span id="grand">0</span></span>
+<p><b>हमारी दुकान पर सामान उधार नहीं मिलेगा।</b></p>
 </div>
 
-<button class="send" onclick="sendOrder()">
-WhatsApp पर पूरा ऑर्डर भेजें
-</button>
+<div class="panel">
+<h3>Admin Login</h3>
+<input id="adminEmail" type="email" placeholder="Admin Email">
+<input id="adminPassword" type="password" placeholder="Password">
+<button onclick="adminLogin()">Login</button>
+<button class="danger" onclick="adminLogout()">Logout</button>
+<p id="loginStatus" class="small"></p>
+</div>
 
-</section>
+<div id="adminPanel" class="panel hidden">
+<h3>Admin Panel - सामान मैनेज करें</h3>
+<input id="pName" placeholder="सामान का नाम">
+<input id="pPrice" type="number" min="0" placeholder="कीमत (₹)">
+<input id="pCategory" placeholder="Category जैसे Snacks, Detergent">
+<input id="pUnit" placeholder="Unit जैसे 1 kg, 500 g, Packet">
+
+<label>सामान की फोटो चुनें (Camera/Gallery)</label>
+<input id="pImage" type="file" accept="image/*">
+<p class="small">फोटो छोटी रखें। फोटो Firestore में सेव होगी और उसकी मुफ्त सीमा लागू होगी।</p>
+
+<button onclick="saveProduct()">सामान सेव करें</button>
+<button class="danger" onclick="clearForm()">फॉर्म साफ करें</button>
+<p id="adminMessage" class="small"></p>
+<hr>
+<h3>मौजूदा सामान</h3>
+<div id="adminProducts"></div>
+</div>
+
 </main>
 
-<footer>© Maa Vashnu General Store</footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyDWB2WB4mWkCzcSHfS7_8gC835tRW8bQnA",
@@ -221,84 +109,281 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
-const products=[
-{name:"Om Shubh Balaji Cookies (225g)",price:35},
-{name:"Chikki (1 डिब्बा)",price:150}
-];
+const auth = firebase.auth();
 
-let qty=[0,0];
+const ADMIN_UID = "hW3SWpKC04b129id6h54LaBV9QR2";
+const STORE_WHATSAPP = "919005594412";
 
-function changeQty(i,n){
+let products = [];
+let cart = {};
+let editingId = null;
+let editingImage = "";
 
-qty[i]=Math.max(0,qty[i]+n);
-
-let amount=qty[i]*products[i].price;
-
-document.getElementById("q"+i).textContent=qty[i];
-document.getElementById("t"+i).textContent=amount;
-document.getElementById("b"+i).textContent=amount;
-
-let grand=0;
-
-for(let j=0;j<products.length;j++){
-grand+=qty[j]*products[j].price;
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
 }
 
-document.getElementById("grand").textContent=grand;
+db.collection("Products").onSnapshot(snapshot => {
+  products = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}));
+  renderProducts();
+  renderCart();
+  renderAdminProducts();
+}, error => {
+  document.getElementById("products").textContent =
+    "सामान लोड नहीं हो पाया। इंटरनेट और Firestore Rules जाँचें।";
+});
+
+function renderProducts(){
+  const search = document.getElementById("search").value.toLowerCase();
+  const list = products.filter(p =>
+    String(p.name || "").toLowerCase().includes(search) ||
+    String(p.category || "").toLowerCase().includes(search)
+  );
+
+  const box = document.getElementById("products");
+  if(!list.length){
+    box.innerHTML = "<p>कोई सामान नहीं मिला।</p>";
+    return;
+  }
+
+  box.innerHTML = list.map(p => `
+    <div class="product">
+      <img src="${safe(p.imageUrl || "")}" alt="${safe(p.name)}"
+           onerror="this.style.display='none'">
+      <div class="details">
+        <h3>${safe(p.name)}</h3>
+        <div class="small">${safe(p.category || "")} ${safe(p.unit || "")}</div>
+        <div class="price">₹${Number(p.price || 0)}</div>
+        <div class="qty">
+          <button onclick="changeQty('${p.id}',-1)">−</button>
+          <b>${cart[p.id] || 0}</b>
+          <button onclick="changeQty('${p.id}',1)">+</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function changeQty(id,change){
+  const next = (cart[id] || 0) + change;
+  if(next <= 0) delete cart[id];
+  else cart[id] = next;
+  renderProducts();
+  renderCart();
+}
+
+function renderCart(){
+  const chosen = products.filter(p => cart[p.id]);
+  let total = 0;
+
+  if(!chosen.length){
+    document.getElementById("cart").textContent =
+      "अभी कोई सामान नहीं चुना गया है।";
+  }else{
+    document.getElementById("cart").innerHTML = chosen.map(p => {
+      const amount = Number(p.price || 0) * cart[p.id];
+      total += amount;
+      return `<p>${safe(p.name)} × ${cart[p.id]} = ₹${amount}</p>`;
+    }).join("");
+  }
+
+  document.getElementById("grandTotal").textContent = "कुल: ₹" + total;
 }
 
 function sendOrder(){
+  const chosen = products.filter(p => cart[p.id]);
+  if(!chosen.length){
+    alert("पहले सामान चुनें।");
+    return;
+  }
 
-let selected=products.map((p,i)=>({
-name:p.name,
-price:p.price,
-qty:qty[i]
-})).filter(p=>p.qty>0);
+  let total = 0;
+  let message = "नमस्ते, मुझे ये सामान ऑर्डर करना है:\n\n";
 
-if(selected.length===0){
-alert("पहले सामान चुनें!");
-return;
-}
-
-let grand=0;
-
-let msg="Namaste Maa Vashnu General Store!\n";
-msg+="Mera Order:\n\n";
-
-selected.forEach(p=>{
-
-let amount=p.price*p.qty;
-grand+=amount;
-
-msg+=p.name+"\n";
-msg+="Rate: Rs."+p.price+"\n";
-msg+="Quantity: "+p.qty+"\n";
-msg+="Total: Rs."+amount+"\n\n";
-
-});
-
-msg+="--------------------\n";
-msg+="Grand Total: Rs."+grand;
-
-let url="https://wa.me/919005594412?text="
-+encodeURIComponent(msg);
-
-window.open(url,"_blank");
-
-}document.getElementById("productSearch")
-.addEventListener("input",function(){
-
-  let search=this.value.toLowerCase();
-
-  document.querySelectorAll(".card").forEach(card=>{
-    card.style.display=
-      card.textContent.toLowerCase().includes(search)
-      ? ""
-      : "none";
+  chosen.forEach(p => {
+    const amount = Number(p.price || 0) * cart[p.id];
+    total += amount;
+    message += `${p.name} (${p.unit || ""}) - ₹${p.price} × ${cart[p.id]} = ₹${amount}\n`;
   });
 
+  message += `\nकुल बिल: ₹${total}`;
+  message += "\n\nकृपया ऑर्डर के बाद अपनी WhatsApp Live Location शेयर करें, ताकि सामान सही पते पर पहुँच सके।";
+  message += "\n\nभुगतान करने के बाद पेमेंट का स्क्रीनशॉट WhatsApp पर भेजूँगा/भेजूँगी।";
+  message += "\n\nहमारी दुकान पर सामान उधार नहीं मिलेगा।";
+
+  document.getElementById("paymentBox").classList.remove("hidden");
+  window.open("https://wa.me/" + STORE_WHATSAPP + "?text=" + encodeURIComponent(message), "_blank");
+}
+
+function sendPaymentMessage(){
+  const message = "नमस्ते, मैंने ऑर्डर का भुगतान कर दिया है। कृपया पेमेंट स्क्रीनशॉट देखें।";
+  window.open("https://wa.me/" + STORE_WHATSAPP + "?text=" + encodeURIComponent(message), "_blank");
+}
+
+function adminLogin(){
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  auth.signInWithEmailAndPassword(email,password)
+    .then(result => {
+      if(result.user.uid !== ADMIN_UID){
+        auth.signOut();
+        throw new Error("यह अकाउंट Admin नहीं है।");
+      }
+      document.getElementById("loginStatus").textContent = "Admin Login सफल!";
+      document.getElementById("adminPanel").classList.remove("hidden");
+    })
+    .catch(error => {
+      document.getElementById("loginStatus").textContent = error.message;
+    });
+}
+
+function adminLogout(){
+  auth.signOut().then(() => {
+    document.getElementById("adminPanel").classList.add("hidden");
+    document.getElementById("loginStatus").textContent = "Logout हो गया।";
+  });
+}
+
+auth.onAuthStateChanged(user => {
+  const allowed = user && user.uid === ADMIN_UID;
+  document.getElementById("adminPanel").classList.toggle("hidden",!allowed);
 });
 
+function clearForm(){
+  editingId = null;
+  editingImage = "";
+  document.getElementById("pName").value = "";
+  document.getElementById("pPrice").value = "";
+  document.getElementById("pCategory").value = "";
+  document.getElementById("pUnit").value = "";
+  document.getElementById("pImage").value = "";
+  document.getElementById("adminMessage").textContent = "नया सामान जोड़ने के लिए तैयार।";
+}
+
+function editProduct(id){
+  const p = products.find(item => item.id === id);
+  if(!p) return;
+
+  editingId = id;
+  editingImage = p.imageUrl || "";
+  document.getElementById("pName").value = p.name || "";
+  document.getElementById("pPrice").value = p.price || "";
+  document.getElementById("pCategory").value = p.category || "";
+  document.getElementById("pUnit").value = p.unit || "";
+  document.getElementById("pImage").value = "";
+  document.getElementById("adminMessage").textContent =
+    "अब बदलाव करके सामान सेव करें।";
+  window.scrollTo(0,document.getElementById("adminPanel").offsetTop);
+}
+
+function renderAdminProducts(){
+  const box = document.getElementById("adminProducts");
+  if(!box) return;
+
+  box.innerHTML = products.map(p => `
+    <div class="panel">
+      <b>${safe(p.name)}</b> — ₹${Number(p.price || 0)}
+      <br>
+      <button onclick="editProduct('${p.id}')">Edit</button>
+      <button class="danger" onclick="deleteProduct('${p.id}')">Delete</button>
+    </div>
+  `).join("");
+}
+
+function resizeImage(file){
+  return new Promise((resolve,reject) => {
+    if(!file || !file.type.startsWith("image/")){
+      reject(new Error("कृपया सही फोटो चुनें।"));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = event => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 600;
+        const scale = Math.min(1,maxSide / Math.max(img.width,img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+
+        const data = canvas.toDataURL("image/jpeg",0.45);
+        if(data.length > 500000){
+          reject(new Error("फोटो अभी भी बड़ी है। छोटी फोटो चुनें।"));
+        }else{
+          resolve(data);
+        }
+      };
+      img.onerror = () => reject(new Error("फोटो पढ़ी नहीं जा सकी।"));
+      img.src = event.target.result;
+    };
+    reader.onerror = () => reject(new Error("फोटो पढ़ने में समस्या हुई।"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveProduct(){
+  if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
+    alert("पहले Admin Login करें।");
+    return;
+  }
+
+  const name = document.getElementById("pName").value.trim();
+  const price = Number(document.getElementById("pPrice").value);
+  const category = document.getElementById("pCategory").value.trim();
+  const unit = document.getElementById("pUnit").value.trim();
+  const file = document.getElementById("pImage").files[0];
+
+  if(!name || document.getElementById("pPrice").value === "" ||
+     !Number.isFinite(price) || price < 0){
+    alert("सामान का नाम और सही कीमत भरें।");
+    return;
+  }
+
+  const button = document.querySelector("#adminPanel button");
+  document.getElementById("adminMessage").textContent = "सेव हो रहा है...";
+
+  try{
+    let imageUrl = editingImage;
+    if(file) imageUrl = await resizeImage(file);
+
+    const data = {name,price,category,unit,imageUrl};
+
+    if(editingId){
+      await db.collection("Products").doc(editingId).update(data);
+      document.getElementById("adminMessage").textContent = "सामान अपडेट हो गया।";
+    }else{
+      await db.collection("Products").add(data);
+      document.getElementById("adminMessage").textContent = "नया सामान जुड़ गया।";
+    }
+    clearForm();
+    document.getElementById("adminMessage").textContent = "सामान सफलतापूर्वक सेव हो गया।";
+  }catch(error){
+    document.getElementById("adminMessage").textContent =
+      "सेव नहीं हुआ: " + error.message;
+  }
+}
+
+async function deleteProduct(id){
+  if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
+    alert("पहले Admin Login करें।");
+    return;
+  }
+  if(!confirm("क्या यह सामान हटाना चाहते हैं?")) return;
+
+  try{
+    await db.collection("Products").doc(id).delete();
+    delete cart[id];
+    renderCart();
+    alert("सामान हटा दिया गया।");
+  }catch(error){
+    alert("हटाया नहीं जा सका: " + error.message);
+  }
+}
 </script>
 </body>
 </html>

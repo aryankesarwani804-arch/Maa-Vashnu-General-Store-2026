@@ -5,34 +5,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Maa Vashnu General Store</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f7f4;color:#222}
 header{background:#176b45;color:white;padding:18px;text-align:center}
-header h2{margin:0 0 6px}
 main{max-width:850px;margin:auto;padding:14px}
-input,select,button{font-size:16px;padding:11px;border-radius:7px;border:1px solid #ccc}
+input,button,select{font-size:16px;padding:10px;border-radius:7px;border:1px solid #ccc}
 input,select{width:100%;margin:6px 0}
-button{border:0;background:#176b45;color:white;cursor:pointer;margin:4px}
+button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 .search{margin:12px 0}
-.product{background:white;border-radius:10px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center;box-shadow:0 1px 5px #ddd}
-.product img{width:85px;height:85px;object-fit:contain;border-radius:7px;background:#eee}
+.product,.panel{background:white;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 1px 5px #ddd}
+.product{display:flex;gap:12px;align-items:center}
+.product img{width:85px;height:85px;object-fit:contain;background:#eee;border-radius:7px}
 .details{flex:1;min-width:0}
 .details h3{margin:3px 0}
 .price{color:#176b45;font-weight:bold}
+.small{font-size:13px;color:#555}
 .qty{display:flex;align-items:center;gap:8px;margin-top:8px}
 .qty button{padding:5px 12px}
-.panel{background:white;padding:14px;border-radius:10px;margin:14px 0}
 .hidden{display:none}
-.small{font-size:13px;color:#555}
 .danger{background:#b3261e}
 #paymentBox{text-align:center}
 #paymentBox img{width:220px;max-width:90%;height:auto}
-hr{border:0;border-top:1px solid #ddd;margin:14px 0}
+.variantRow{display:flex;gap:6px;align-items:center}
+.variantRow input{min-width:0}
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <h2>माँ वष्णु जनरल स्टोर</h2>
 <div>घर बैठे सामान ऑर्डर करें</div>
@@ -41,26 +42,23 @@ hr{border:0;border-top:1px solid #ddd;margin:14px 0}
 <main>
 <input class="search" id="search" placeholder="सामान खोजें..." oninput="renderProducts()">
 
-<div id="products">
-लोड हो रहा है...
-</div>
+<div id="products">लोड हो रहा है...</div>
 
 <div class="panel">
 <h3>आपका बिल</h3>
 <div id="cart">अभी कोई सामान नहीं चुना गया है।</div>
 <h3 id="grandTotal">कुल: ₹0</h3>
-<button onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
-<p class="small">ऑर्डर भेजने के बाद डिलीवरी के लिए अपनी WhatsApp Live Location भी शेयर करें।</p>
+<button onclick="showPayment()">ऑर्डर आगे बढ़ाएँ</button>
+<p class="small">हमारी दुकान पर सामान उधार नहीं मिलेगा।</p>
 </div>
 
 <div id="paymentBox" class="panel hidden">
 <h3>भुगतान करें</h3>
-<p>नीचे दिए गए QR कोड से भुगतान करें।</p>
+<p>पहले नीचे दिए गए QR कोड से भुगतान करें।</p>
 <img src="maa-vashnu-payment-qr.jpg" alt="Payment QR Code">
-<p><b>भुगतान करने के बाद पेमेंट का स्क्रीनशॉट WhatsApp पर भेजें।</b></p>
-<button onclick="sendPaymentMessage()">पेमेंट स्क्रीनशॉट भेजें</button>
-<hr>
-<p><b>हमारी दुकान पर सामान उधार नहीं मिलेगा।</b></p>
+<p><b>भुगतान के बाद स्क्रीनशॉट WhatsApp पर भेजें।</b></p>
+<button onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
+<p class="small">ऑर्डर भेजने के बाद WhatsApp में अपनी Live Location भी शेयर करें।</p>
 </div>
 
 <div class="panel">
@@ -75,13 +73,16 @@ hr{border:0;border-top:1px solid #ddd;margin:14px 0}
 <div id="adminPanel" class="panel hidden">
 <h3>Admin Panel - सामान मैनेज करें</h3>
 <input id="pName" placeholder="सामान का नाम">
-<input id="pPrice" type="number" min="0" placeholder="कीमत (₹)">
 <input id="pCategory" placeholder="Category जैसे Snacks, Detergent">
-<input id="pUnit" placeholder="Unit जैसे 1 kg, 500 g, Packet">
 
-<label>सामान की फोटो चुनें (Camera/Gallery)</label>
+<h4>वजन और कीमतें</h4>
+<div id="variantRows"></div>
+<button onclick="addVariantRow()">+ दूसरा वजन जोड़ें</button>
+<p class="small">उदाहरण: 500 ग्राम - ₹30, 1 किलो - ₹60</p>
+
+<label>सामान की फोटो चुनें</label>
 <input id="pImage" type="file" accept="image/*">
-<p class="small">फोटो छोटी रखें। फोटो Firestore में सेव होगी और उसकी मुफ्त सीमा लागू होगी।</p>
+<p class="small">छोटी फोटो चुनें। Firestore की मुफ्त सीमा लागू होगी।</p>
 
 <button onclick="saveProduct()">सामान सेव करें</button>
 <button class="danger" onclick="clearForm()">फॉर्म साफ करें</button>
@@ -90,7 +91,6 @@ hr{border:0;border-top:1px solid #ddd;margin:14px 0}
 <h3>मौजूदा सामान</h3>
 <div id="adminProducts"></div>
 </div>
-
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -108,6 +108,7 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
+
 const db = firebase.firestore();
 const auth = firebase.auth();
 
@@ -125,6 +126,11 @@ function safe(value){
   }[ch]));
 }
 
+function getVariants(p){
+  if(Array.isArray(p.variants) && p.variants.length) return p.variants;
+  return [{weight:p.unit || "1 पीस",price:Number(p.price || 0)}];
+}
+
 db.collection("Products").onSnapshot(snapshot => {
   products = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}));
   renderProducts();
@@ -132,50 +138,84 @@ db.collection("Products").onSnapshot(snapshot => {
   renderAdminProducts();
 }, error => {
   document.getElementById("products").textContent =
-    "सामान लोड नहीं हो पाया। इंटरनेट और Firestore Rules जाँचें।";
+    "सामान लोड नहीं हुआ। इंटरनेट और Firestore Rules जाँचें।";
 });
+
+function selectedVariant(p){
+  const variants = getVariants(p);
+  const index = Number(cart[p.id]?.variantIndex || 0);
+  return variants[index] || variants[0];
+}
 
 function renderProducts(){
   const search = document.getElementById("search").value.toLowerCase();
+
   const list = products.filter(p =>
     String(p.name || "").toLowerCase().includes(search) ||
     String(p.category || "").toLowerCase().includes(search)
   );
 
   const box = document.getElementById("products");
+
   if(!list.length){
     box.innerHTML = "<p>कोई सामान नहीं मिला।</p>";
     return;
   }
 
-  box.innerHTML = list.map(p => `
+  box.innerHTML = list.map(p => {
+    const variants = getVariants(p);
+    const index = Number(cart[p.id]?.variantIndex || 0);
+    const chosen = variants[index] || variants[0];
+
+    return `
     <div class="product">
       <img src="${safe(p.imageUrl || "")}" alt="${safe(p.name)}"
            onerror="this.style.display='none'">
       <div class="details">
         <h3>${safe(p.name)}</h3>
-        <div class="small">${safe(p.category || "")} ${safe(p.unit || "")}</div>
-        <div class="price">₹${Number(p.price || 0)}</div>
+        <div class="small">${safe(p.category || "")}</div>
+
+        <select onchange="selectVariant('${p.id}',this.value)">
+          ${variants.map((v,i)=>`
+            <option value="${i}" ${i===index?"selected":""}>
+              ${safe(v.weight)} - ₹${Number(v.price)}
+            </option>
+          `).join("")}
+        </select>
+
+        <div class="price">₹${Number(chosen.price)}</div>
+
         <div class="qty">
           <button onclick="changeQty('${p.id}',-1)">−</button>
-          <b>${cart[p.id] || 0}</b>
+          <b>${cart[p.id]?.qty || 0}</b>
           <button onclick="changeQty('${p.id}',1)">+</button>
         </div>
       </div>
-    </div>
-  `).join("");
+    </div>`;
+  }).join("");
+}
+
+function selectVariant(id,index){
+  if(!cart[id]) cart[id]={qty:0,variantIndex:Number(index)};
+  else cart[id].variantIndex=Number(index);
+
+  renderProducts();
+  renderCart();
 }
 
 function changeQty(id,change){
-  const next = (cart[id] || 0) + change;
-  if(next <= 0) delete cart[id];
-  else cart[id] = next;
+  if(!cart[id]) cart[id]={qty:0,variantIndex:0};
+
+  cart[id].qty += change;
+
+  if(cart[id].qty <= 0) delete cart[id];
+
   renderProducts();
   renderCart();
 }
 
 function renderCart(){
-  const chosen = products.filter(p => cart[p.id]);
+  const chosen = products.filter(p => cart[p.id]?.qty > 0);
   let total = 0;
 
   if(!chosen.length){
@@ -183,17 +223,34 @@ function renderCart(){
       "अभी कोई सामान नहीं चुना गया है।";
   }else{
     document.getElementById("cart").innerHTML = chosen.map(p => {
-      const amount = Number(p.price || 0) * cart[p.id];
+      const v = selectedVariant(p);
+      const qty = cart[p.id].qty;
+      const amount = Number(v.price) * qty;
+
       total += amount;
-      return `<p>${safe(p.name)} × ${cart[p.id]} = ₹${amount}</p>`;
+
+      return `<p>${safe(p.name)} (${safe(v.weight)}) × ${qty} = ₹${amount}</p>`;
     }).join("");
   }
 
   document.getElementById("grandTotal").textContent = "कुल: ₹" + total;
 }
 
+function showPayment(){
+  const chosen = products.filter(p => cart[p.id]?.qty > 0);
+
+  if(!chosen.length){
+    alert("पहले सामान चुनें।");
+    return;
+  }
+
+  document.getElementById("paymentBox").classList.remove("hidden");
+  document.getElementById("paymentBox").scrollIntoView({behavior:"smooth"});
+}
+
 function sendOrder(){
-  const chosen = products.filter(p => cart[p.id]);
+  const chosen = products.filter(p => cart[p.id]?.qty > 0);
+
   if(!chosen.length){
     alert("पहले सामान चुनें।");
     return;
@@ -203,23 +260,24 @@ function sendOrder(){
   let message = "नमस्ते, मुझे ये सामान ऑर्डर करना है:\n\n";
 
   chosen.forEach(p => {
-    const amount = Number(p.price || 0) * cart[p.id];
+    const v = selectedVariant(p);
+    const qty = cart[p.id].qty;
+    const amount = Number(v.price) * qty;
+
     total += amount;
-    message += `${p.name} (${p.unit || ""}) - ₹${p.price} × ${cart[p.id]} = ₹${amount}\n`;
+
+    message += `${p.name} (${v.weight}) - ₹${v.price} × ${qty} = ₹${amount}\n`;
   });
 
   message += `\nकुल बिल: ₹${total}`;
-  message += "\n\nकृपया ऑर्डर के बाद अपनी WhatsApp Live Location शेयर करें, ताकि सामान सही पते पर पहुँच सके।";
-  message += "\n\nभुगतान करने के बाद पेमेंट का स्क्रीनशॉट WhatsApp पर भेजूँगा/भेजूँगी।";
+  message += "\n\nकृपया मेरा ऑर्डर स्वीकार करें।";
+  message += "\n\nमैं WhatsApp पर अपनी Live Location भी शेयर करूँगा/करूँगी।";
   message += "\n\nहमारी दुकान पर सामान उधार नहीं मिलेगा।";
 
-  document.getElementById("paymentBox").classList.remove("hidden");
-  window.open("https://wa.me/" + STORE_WHATSAPP + "?text=" + encodeURIComponent(message), "_blank");
-}
-
-function sendPaymentMessage(){
-  const message = "नमस्ते, मैंने ऑर्डर का भुगतान कर दिया है। कृपया पेमेंट स्क्रीनशॉट देखें।";
-  window.open("https://wa.me/" + STORE_WHATSAPP + "?text=" + encodeURIComponent(message), "_blank");
+  window.open(
+    "https://wa.me/" + STORE_WHATSAPP + "?text=" + encodeURIComponent(message),
+    "_blank"
+  );
 }
 
 function adminLogin(){
@@ -232,8 +290,8 @@ function adminLogin(){
         auth.signOut();
         throw new Error("यह अकाउंट Admin नहीं है।");
       }
+
       document.getElementById("loginStatus").textContent = "Admin Login सफल!";
-      document.getElementById("adminPanel").classList.remove("hidden");
     })
     .catch(error => {
       document.getElementById("loginStatus").textContent = error.message;
@@ -242,7 +300,6 @@ function adminLogin(){
 
 function adminLogout(){
   auth.signOut().then(() => {
-    document.getElementById("adminPanel").classList.add("hidden");
     document.getElementById("loginStatus").textContent = "Logout हो गया।";
   });
 }
@@ -252,15 +309,34 @@ auth.onAuthStateChanged(user => {
   document.getElementById("adminPanel").classList.toggle("hidden",!allowed);
 });
 
+function addVariantRow(weight="",price=""){
+  const row = document.createElement("div");
+  row.className = "variantRow";
+
+  row.innerHTML = `
+    <input class="vWeight" placeholder="वजन जैसे 500 ग्राम" value="${safe(weight)}">
+    <input class="vPrice" type="number" min="0" step="0.01"
+           placeholder="कीमत ₹" value="${safe(price)}">
+    <button class="danger" type="button"
+            onclick="this.parentElement.remove()">X</button>
+  `;
+
+  document.getElementById("variantRows").appendChild(row);
+}
+
 function clearForm(){
   editingId = null;
   editingImage = "";
+
   document.getElementById("pName").value = "";
-  document.getElementById("pPrice").value = "";
   document.getElementById("pCategory").value = "";
-  document.getElementById("pUnit").value = "";
   document.getElementById("pImage").value = "";
-  document.getElementById("adminMessage").textContent = "नया सामान जोड़ने के लिए तैयार।";
+  document.getElementById("variantRows").innerHTML = "";
+
+  addVariantRow();
+
+  document.getElementById("adminMessage").textContent =
+    "नया सामान जोड़ने के लिए तैयार।";
 }
 
 function editProduct(id){
@@ -269,14 +345,18 @@ function editProduct(id){
 
   editingId = id;
   editingImage = p.imageUrl || "";
+
   document.getElementById("pName").value = p.name || "";
-  document.getElementById("pPrice").value = p.price || "";
   document.getElementById("pCategory").value = p.category || "";
-  document.getElementById("pUnit").value = p.unit || "";
   document.getElementById("pImage").value = "";
+  document.getElementById("variantRows").innerHTML = "";
+
+  getVariants(p).forEach(v => addVariantRow(v.weight,v.price));
+
   document.getElementById("adminMessage").textContent =
-    "अब बदलाव करके सामान सेव करें।";
-  window.scrollTo(0,document.getElementById("adminPanel").offsetTop);
+    "बदलाव करके सामान सेव करें।";
+
+  document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
 }
 
 function renderAdminProducts(){
@@ -285,8 +365,10 @@ function renderAdminProducts(){
 
   box.innerHTML = products.map(p => `
     <div class="panel">
-      <b>${safe(p.name)}</b> — ₹${Number(p.price || 0)}
-      <br>
+      <b>${safe(p.name)}</b>
+      <p class="small">
+        ${getVariants(p).map(v=>safe(v.weight)+" ₹"+Number(v.price)).join(" | ")}
+      </p>
       <button onclick="editProduct('${p.id}')">Edit</button>
       <button class="danger" onclick="deleteProduct('${p.id}')">Delete</button>
     </div>
@@ -296,31 +378,40 @@ function renderAdminProducts(){
 function resizeImage(file){
   return new Promise((resolve,reject) => {
     if(!file || !file.type.startsWith("image/")){
-      reject(new Error("कृपया सही फोटो चुनें।"));
+      reject(new Error("सही फोटो चुनें।"));
       return;
     }
 
     const reader = new FileReader();
+
     reader.onload = event => {
       const img = new Image();
+
       img.onload = () => {
         const maxSide = 600;
         const scale = Math.min(1,maxSide / Math.max(img.width,img.height));
+
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+
+        canvas.getContext("2d").drawImage(
+          img,0,0,canvas.width,canvas.height
+        );
 
         const data = canvas.toDataURL("image/jpeg",0.45);
+
         if(data.length > 500000){
-          reject(new Error("फोटो अभी भी बड़ी है। छोटी फोटो चुनें।"));
+          reject(new Error("फोटो बहुत बड़ी है। छोटी फोटो चुनें।"));
         }else{
           resolve(data);
         }
       };
+
       img.onerror = () => reject(new Error("फोटो पढ़ी नहीं जा सकी।"));
       img.src = event.target.result;
     };
+
     reader.onerror = () => reject(new Error("फोटो पढ़ने में समस्या हुई।"));
     reader.readAsDataURL(file);
   });
@@ -333,35 +424,63 @@ async function saveProduct(){
   }
 
   const name = document.getElementById("pName").value.trim();
-  const price = Number(document.getElementById("pPrice").value);
   const category = document.getElementById("pCategory").value.trim();
-  const unit = document.getElementById("pUnit").value.trim();
   const file = document.getElementById("pImage").files[0];
 
-  if(!name || document.getElementById("pPrice").value === "" ||
-     !Number.isFinite(price) || price < 0){
-    alert("सामान का नाम और सही कीमत भरें।");
+  const rows = [...document.querySelectorAll("#variantRows .variantRow")];
+
+  const variants = rows.map(row => ({
+    weight: row.querySelector(".vWeight").value.trim(),
+    priceText: row.querySelector(".vPrice").value.trim()
+  }));
+
+  if(!name){
+    alert("सामान का नाम भरें।");
     return;
   }
 
-  const button = document.querySelector("#adminPanel button");
-  document.getElementById("adminMessage").textContent = "सेव हो रहा है...";
+  if(!variants.length || variants.some(v =>
+    !v.weight ||
+    v.priceText === "" ||
+    !Number.isFinite(Number(v.priceText)) ||
+    Number(v.priceText) < 0
+  )){
+    alert("हर वजन और उसकी सही कीमत भरें।");
+    return;
+  }
+
+  const validVariants = variants.map(v => ({
+    weight: v.weight,
+    price: Number(v.priceText)
+  }));
 
   try{
-    let imageUrl = editingImage;
-    if(file) imageUrl = await resizeImage(file);
+    document.getElementById("adminMessage").textContent = "सेव हो रहा है...";
 
-    const data = {name,price,category,unit,imageUrl};
+    let imageUrl = editingImage;
+
+    if(file){
+      imageUrl = await resizeImage(file);
+    }
+
+    const data = {
+      name,
+      category,
+      variants: validVariants,
+      imageUrl
+    };
 
     if(editingId){
       await db.collection("Products").doc(editingId).update(data);
-      document.getElementById("adminMessage").textContent = "सामान अपडेट हो गया।";
     }else{
       await db.collection("Products").add(data);
-      document.getElementById("adminMessage").textContent = "नया सामान जुड़ गया।";
     }
+
     clearForm();
-    document.getElementById("adminMessage").textContent = "सामान सफलतापूर्वक सेव हो गया।";
+
+    document.getElementById("adminMessage").textContent =
+      "सामान सफलतापूर्वक सेव हो गया।";
+
   }catch(error){
     document.getElementById("adminMessage").textContent =
       "सेव नहीं हुआ: " + error.message;
@@ -373,17 +492,23 @@ async function deleteProduct(id){
     alert("पहले Admin Login करें।");
     return;
   }
+
   if(!confirm("क्या यह सामान हटाना चाहते हैं?")) return;
 
   try{
     await db.collection("Products").doc(id).delete();
+
     delete cart[id];
     renderCart();
+
     alert("सामान हटा दिया गया।");
+
   }catch(error){
     alert("हटाया नहीं जा सका: " + error.message);
   }
 }
+
+clearForm();
 </script>
 </body>
 </html>

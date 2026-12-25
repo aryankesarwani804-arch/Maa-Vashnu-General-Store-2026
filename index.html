@@ -26,6 +26,7 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 .qty button{padding:5px 12px}
 .hidden{display:none!important}
 .danger{background:#b3261e}
+.outStock{color:#b3261e;font-weight:bold;margin-top:10px}
 #paymentBox{text-align:center}
 #paymentBox img{width:220px;max-width:90%;height:auto}
 .variantRow{display:flex;gap:6px;align-items:center}
@@ -33,8 +34,8 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 .billLine{display:flex;justify-content:space-between;gap:10px;margin:8px 0}
 .totalLine{font-size:19px;font-weight:bold;color:#176b45}
 @media(max-width:420px){
- .product img{width:70px;height:70px}
- .variantRow{flex-wrap:wrap}
+.product img{width:70px;height:70px}
+.variantRow{flex-wrap:wrap}
 }
 </style>
 </head>
@@ -46,7 +47,12 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 </header>
 
 <main>
+
 <input class="search" id="search" placeholder="सामान खोजें..." oninput="renderProducts()">
+
+<select id="categoryFilter" onchange="renderProducts()">
+<option value="">सभी Category</option>
+</select>
 
 <div id="products">लोड हो रहा है...</div>
 
@@ -80,7 +86,6 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 <p class="small">ऑर्डर भेजने के बाद WhatsApp में अपनी Live Location भी शेयर करें।</p>
 </div>
 
-<!-- Admin Login केवल ?admin=1 पर दिखेगा -->
 <div id="adminLoginBox" class="panel hidden">
 <h3>Admin Login</h3>
 <input id="adminEmail" type="email" placeholder="Admin Email">
@@ -92,8 +97,13 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 
 <div id="adminPanel" class="panel hidden">
 <h3>Admin Panel - सामान मैनेज करें</h3>
+
 <input id="pName" placeholder="सामान का नाम">
-<input id="pCategory" placeholder="Category जैसे Snacks, Detergent">
+
+<label>Category चुनें या नई Category लिखें</label>
+<input id="pCategory" list="categorySuggestions" placeholder="जैसे Snacks, Detergent">
+<datalist id="categorySuggestions"></datalist>
+<p class="small">नई Category बनाने के लिए उसका नाम यहाँ लिखें और सामान सेव करें।</p>
 
 <h4>वजन और कीमतें</h4>
 <div id="variantRows"></div>
@@ -107,10 +117,13 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 <button onclick="saveProduct()">सामान सेव करें</button>
 <button class="danger" onclick="clearForm()">फॉर्म साफ करें</button>
 <p id="adminMessage" class="small"></p>
+
 <hr>
 <h3>मौजूदा सामान</h3>
+<input id="adminSearch" placeholder="Admin में सामान या Category खोजें..." oninput="renderAdminProducts()">
 <div id="adminProducts"></div>
 </div>
+
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -154,16 +167,40 @@ function getVariants(p){
   return [{weight:p.unit || "1 पीस",price:Number(p.price || 0)}];
 }
 
+// पुराने सामान भी Stock में रहेंगे।
+function isInStock(p){
+  return p.inStock !== false;
+}
+
+function updateCategories(){
+  const categories = [...new Set(
+    products.map(p => String(p.category || "").trim()).filter(Boolean)
+  )].sort((a,b)=>a.localeCompare(b));
+
+  const filter = document.getElementById("categoryFilter");
+  const oldValue = filter.value;
+
+  filter.innerHTML =
+    '<option value="">सभी Category</option>' +
+    categories.map(c =>
+      `<option value="${safe(c)}">${safe(c)}</option>`
+    ).join("");
+
+  if(categories.includes(oldValue)) filter.value = oldValue;
+
+  document.getElementById("categorySuggestions").innerHTML =
+    categories.map(c => `<option value="${safe(c)}"></option>`).join("");
+}
+
 function getCartSummary(){
   let subtotal = 0;
 
   products.forEach(p => {
     const item = cart[p.id];
-    if(!item || item.qty <= 0) return;
+    if(!item || item.qty <= 0 || !isInStock(p)) return;
 
     const variants = getVariants(p);
     const v = variants[item.variantIndex] || variants[0];
-
     subtotal += Number(v.price) * item.qty;
   });
 
@@ -178,9 +215,17 @@ function getCartSummary(){
 
 db.collection("Products").onSnapshot(snapshot => {
   products = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}));
+
+  // अगर सामान No Stock हो जाए तो उसे Cart से हटा दें।
+  products.forEach(p => {
+    if(!isInStock(p)) delete cart[p.id];
+  });
+
+  updateCategories();
   renderProducts();
   renderCart();
   renderAdminProducts();
+
 }, error => {
   document.getElementById("products").textContent =
     "सामान लोड नहीं हुआ। इंटरनेट और Firestore Rules जाँचें।";
@@ -193,12 +238,19 @@ function selectedVariant(p){
 }
 
 function renderProducts(){
-  const search = document.getElementById("search").value.toLowerCase();
+  const search = document.getElementById("search").value.trim().toLowerCase();
+  const selectedCategory = document.getElementById("categoryFilter").value;
 
-  const list = products.filter(p =>
-    String(p.name || "").toLowerCase().includes(search) ||
-    String(p.category || "").toLowerCase().includes(search)
-  );
+  const list = products.filter(p => {
+    const matchesSearch =
+      String(p.name || "").toLowerCase().includes(search) ||
+      String(p.category || "").toLowerCase().includes(search);
+
+    const matchesCategory =
+      !selectedCategory || p.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
 
   const box = document.getElementById("products");
 
@@ -212,14 +264,10 @@ function renderProducts(){
     const index = Number(cart[p.id]?.variantIndex || 0);
     const chosen = variants[index] || variants[0];
 
-    return `
-    <div class="product">
-      <img src="${safe(p.imageUrl || "")}" alt="${safe(p.name)}"
-           onerror="this.style.display='none'">
-      <div class="details">
-        <h3>${safe(p.name)}</h3>
-        <div class="small">${safe(p.category || "")}</div>
+    let stockContent = "";
 
+    if(isInStock(p)){
+      stockContent = `
         <select onchange="selectVariant('${p.id}',this.value)">
           ${variants.map((v,i)=>`
             <option value="${i}" ${i===index?"selected":""}>
@@ -235,12 +283,28 @@ function renderProducts(){
           <b>${cart[p.id]?.qty || 0}</b>
           <button onclick="changeQty('${p.id}',1)">+</button>
         </div>
+      `;
+    }else{
+      stockContent = `<div class="outStock">Out of Stock - सामान उपलब्ध नहीं है</div>`;
+    }
+
+    return `
+    <div class="product">
+      <img src="${safe(p.imageUrl || "")}" alt="${safe(p.name)}"
+           onerror="this.style.display='none'">
+      <div class="details">
+        <h3>${safe(p.name)}</h3>
+        <div class="small">${safe(p.category || "")}</div>
+        ${stockContent}
       </div>
     </div>`;
   }).join("");
 }
 
 function selectVariant(id,index){
+  const p = products.find(item => item.id === id);
+  if(!p || !isInStock(p)) return;
+
   if(!cart[id]) cart[id]={qty:0,variantIndex:Number(index)};
   else cart[id].variantIndex=Number(index);
 
@@ -249,6 +313,13 @@ function selectVariant(id,index){
 }
 
 function changeQty(id,change){
+  const p = products.find(item => item.id === id);
+
+  if(!p || !isInStock(p)){
+    alert("यह सामान अभी उपलब्ध नहीं है।");
+    return;
+  }
+
   if(!cart[id]) cart[id]={qty:0,variantIndex:0};
 
   cart[id].qty += change;
@@ -260,7 +331,9 @@ function changeQty(id,change){
 }
 
 function renderCart(){
-  const chosen = products.filter(p => cart[p.id]?.qty > 0);
+  const chosen = products.filter(p =>
+    isInStock(p) && cart[p.id]?.qty > 0
+  );
 
   if(!chosen.length){
     document.getElementById("cart").textContent =
@@ -283,10 +356,12 @@ function renderCart(){
 }
 
 function showPayment(){
-  const chosen = products.filter(p => cart[p.id]?.qty > 0);
+  const chosen = products.filter(p =>
+    isInStock(p) && cart[p.id]?.qty > 0
+  );
 
   if(!chosen.length){
-    alert("पहले सामान चुनें।");
+    alert("पहले उपलब्ध सामान चुनें।");
     return;
   }
 
@@ -295,10 +370,12 @@ function showPayment(){
 }
 
 function sendOrder(){
-  const chosen = products.filter(p => cart[p.id]?.qty > 0);
+  const chosen = products.filter(p =>
+    isInStock(p) && cart[p.id]?.qty > 0
+  );
 
   if(!chosen.length){
-    alert("पहले सामान चुनें।");
+    alert("पहले उपलब्ध सामान चुनें।");
     return;
   }
 
@@ -371,6 +448,8 @@ auth.onAuthStateChanged(user => {
   document.getElementById("adminPanel").classList.toggle(
     "hidden", !allowed
   );
+
+  if(allowed) renderAdminProducts();
 });
 
 function addVariantRow(weight="",price=""){
@@ -432,16 +511,56 @@ function renderAdminProducts(){
   const box = document.getElementById("adminProducts");
   if(!box) return;
 
-  box.innerHTML = products.map(p => `
+  const searchBox = document.getElementById("adminSearch");
+  const search = searchBox ? searchBox.value.trim().toLowerCase() : "";
+
+  const list = products.filter(p =>
+    String(p.name || "").toLowerCase().includes(search) ||
+    String(p.category || "").toLowerCase().includes(search)
+  );
+
+  if(!list.length){
+    box.innerHTML = "<p>कोई सामान नहीं मिला।</p>";
+    return;
+  }
+
+  box.innerHTML = list.map(p => `
     <div class="panel">
       <b>${safe(p.name)}</b>
+      <p class="small">Category: ${safe(p.category || "नहीं दी गई")}</p>
       <p class="small">
         ${getVariants(p).map(v=>safe(v.weight)+" ₹"+Number(v.price)).join(" | ")}
       </p>
+
+      <p><b>स्थिति: ${isInStock(p) ? "Stock में" : "No Stock"}</b></p>
+
+      <button onclick="toggleStock('${p.id}')">
+        ${isInStock(p) ? "No Stock करें" : "Stock में करें"}
+      </button>
+
       <button onclick="editProduct('${p.id}')">Edit</button>
       <button class="danger" onclick="deleteProduct('${p.id}')">Delete</button>
     </div>
   `).join("");
+}
+
+async function toggleStock(id){
+  if(!adminMode || !auth.currentUser ||
+     auth.currentUser.uid !== ADMIN_UID){
+    alert("पहले Admin Login करें।");
+    return;
+  }
+
+  const p = products.find(item => item.id === id);
+  if(!p) return;
+
+  try{
+    await db.collection("Products").doc(id).update({
+      inStock: !isInStock(p)
+    });
+  }catch(error){
+    alert("Stock अपडेट नहीं हुआ: " + error.message);
+  }
 }
 
 function resizeImage(file){
@@ -508,6 +627,11 @@ async function saveProduct(){
     return;
   }
 
+  if(!category){
+    alert("Category भरें।");
+    return;
+  }
+
   if(!variants.length || variants.some(v =>
     !v.weight ||
     v.priceText === "" ||
@@ -540,8 +664,11 @@ async function saveProduct(){
     };
 
     if(editingId){
+      // Edit करने पर पुरानी Stock स्थिति सुरक्षित रहेगी।
       await db.collection("Products").doc(editingId).update(data);
     }else{
+      // नया सामान शुरू में Stock में रहेगा।
+      data.inStock = true;
       await db.collection("Products").add(data);
     }
 

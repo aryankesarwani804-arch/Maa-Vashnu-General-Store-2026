@@ -30,12 +30,18 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 #paymentBox img{width:220px;max-width:90%;height:auto}
 .variantRow{display:flex;gap:6px;align-items:center}
 .variantRow input{min-width:0}
+.billLine{display:flex;justify-content:space-between;gap:10px;margin:8px 0}
+.totalLine{font-size:19px;font-weight:bold;color:#176b45}
+@media(max-width:420px){
+ .product img{width:70px;height:70px}
+ .variantRow{flex-wrap:wrap}
+}
 </style>
 </head>
 
 <body>
 <header>
-<h2>माँ वाश्नु जनरल स्टोर</h2>
+<h2>Maa Vashnu General Store</h2>
 <div>घर बैठे सामान ऑर्डर करें</div>
 </header>
 
@@ -47,7 +53,20 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 <div class="panel">
 <h3>आपका बिल</h3>
 <div id="cart">अभी कोई सामान नहीं चुना गया है।</div>
-<h3 id="grandTotal">कुल: ₹0</h3>
+<hr>
+<div class="billLine">
+<span>सामान का बिल:</span>
+<b id="subtotal">₹0</b>
+</div>
+<div class="billLine">
+<span>डिलीवरी चार्ज:</span>
+<b id="deliveryCharge">₹0</b>
+</div>
+<div class="billLine totalLine">
+<span>कुल बिल:</span>
+<b id="grandTotal">₹0</b>
+</div>
+<p class="small">₹1000 या उससे अधिक के ऑर्डर पर डिलीवरी फ्री।</p>
 <button onclick="showPayment()">ऑर्डर आगे बढ़ाएँ</button>
 <p class="small">हमारी दुकान पर सामान उधार नहीं मिलेगा।</p>
 </div>
@@ -61,7 +80,7 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 <p class="small">ऑर्डर भेजने के बाद WhatsApp में अपनी Live Location भी शेयर करें।</p>
 </div>
 
-<!-- Admin Login: केवल ?admin=1 पर दिखेगा -->
+<!-- Admin Login केवल ?admin=1 पर दिखेगा -->
 <div id="adminLoginBox" class="panel hidden">
 <h3>Admin Login</h3>
 <input id="adminEmail" type="email" placeholder="Admin Email">
@@ -133,6 +152,28 @@ function safe(value){
 function getVariants(p){
   if(Array.isArray(p.variants) && p.variants.length) return p.variants;
   return [{weight:p.unit || "1 पीस",price:Number(p.price || 0)}];
+}
+
+function getCartSummary(){
+  let subtotal = 0;
+
+  products.forEach(p => {
+    const item = cart[p.id];
+    if(!item || item.qty <= 0) return;
+
+    const variants = getVariants(p);
+    const v = variants[item.variantIndex] || variants[0];
+
+    subtotal += Number(v.price) * item.qty;
+  });
+
+  const deliveryCharge = subtotal > 0 && subtotal < 1000 ? 25 : 0;
+
+  return {
+    subtotal,
+    deliveryCharge,
+    total: subtotal + deliveryCharge
+  };
 }
 
 db.collection("Products").onSnapshot(snapshot => {
@@ -220,7 +261,6 @@ function changeQty(id,change){
 
 function renderCart(){
   const chosen = products.filter(p => cart[p.id]?.qty > 0);
-  let total = 0;
 
   if(!chosen.length){
     document.getElementById("cart").textContent =
@@ -231,13 +271,15 @@ function renderCart(){
       const qty = cart[p.id].qty;
       const amount = Number(v.price) * qty;
 
-      total += amount;
-
       return `<p>${safe(p.name)} (${safe(v.weight)}) × ${qty} = ₹${amount}</p>`;
     }).join("");
   }
 
-  document.getElementById("grandTotal").textContent = "कुल: ₹" + total;
+  const bill = getCartSummary();
+
+  document.getElementById("subtotal").textContent = "₹" + bill.subtotal;
+  document.getElementById("deliveryCharge").textContent = "₹" + bill.deliveryCharge;
+  document.getElementById("grandTotal").textContent = "₹" + bill.total;
 }
 
 function showPayment(){
@@ -260,7 +302,6 @@ function sendOrder(){
     return;
   }
 
-  let total = 0;
   let message = "नमस्ते, मुझे ये सामान ऑर्डर करना है:\n\n";
 
   chosen.forEach(p => {
@@ -268,12 +309,14 @@ function sendOrder(){
     const qty = cart[p.id].qty;
     const amount = Number(v.price) * qty;
 
-    total += amount;
-
     message += `${p.name} (${v.weight}) - ₹${v.price} × ${qty} = ₹${amount}\n`;
   });
 
-  message += `\nकुल बिल: ₹${total}`;
+  const bill = getCartSummary();
+
+  message += `\nसामान का बिल: ₹${bill.subtotal}`;
+  message += `\nडिलीवरी चार्ज: ₹${bill.deliveryCharge}`;
+  message += `\nकुल बिल: ₹${bill.total}`;
   message += "\n\nकृपया मेरा ऑर्डर स्वीकार करें।";
   message += "\n\nमैं WhatsApp पर अपनी Live Location भी शेयर करूँगा/करूँगी।";
   message += "\n\nहमारी दुकान पर सामान उधार नहीं मिलेगा।";
@@ -292,6 +335,11 @@ function adminLogin(){
 
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
+
+  if(!email || !password){
+    alert("Email और Password भरें।");
+    return;
+  }
 
   auth.signInWithEmailAndPassword(email,password)
     .then(result => {
@@ -356,6 +404,11 @@ function clearForm(){
 }
 
 function editProduct(id){
+  if(!adminMode || !auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
+    alert("पहले Admin Login करें।");
+    return;
+  }
+
   const p = products.find(item => item.id === id);
   if(!p) return;
 

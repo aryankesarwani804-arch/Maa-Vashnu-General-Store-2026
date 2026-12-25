@@ -24,7 +24,7 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 .small{font-size:13px;color:#555}
 .qty{display:flex;align-items:center;gap:8px;margin-top:8px}
 .qty button{padding:5px 12px}
-.hidden{display:none}
+.hidden{display:none!important}
 .danger{background:#b3261e}
 #paymentBox{text-align:center}
 #paymentBox img{width:220px;max-width:90%;height:auto}
@@ -35,7 +35,7 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 
 <body>
 <header>
-<h2>माँ वष्णु जनरल स्टोर</h2>
+<h2>माँ वाश्नु जनरल स्टोर</h2>
 <div>घर बैठे सामान ऑर्डर करें</div>
 </header>
 
@@ -61,7 +61,8 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 <p class="small">ऑर्डर भेजने के बाद WhatsApp में अपनी Live Location भी शेयर करें।</p>
 </div>
 
-<div class="panel">
+<!-- Admin Login: केवल ?admin=1 पर दिखेगा -->
+<div id="adminLoginBox" class="panel hidden">
 <h3>Admin Login</h3>
 <input id="adminEmail" type="email" placeholder="Admin Email">
 <input id="adminPassword" type="password" placeholder="Password">
@@ -114,6 +115,9 @@ const auth = firebase.auth();
 
 const ADMIN_UID = "hW3SWpKC04b129id6h54LaBV9QR2";
 const STORE_WHATSAPP = "919005594412";
+
+const adminMode =
+  new URLSearchParams(location.search).get("admin") === "1";
 
 let products = [];
 let cart = {};
@@ -281,6 +285,11 @@ function sendOrder(){
 }
 
 function adminLogin(){
+  if(!adminMode){
+    alert("Admin Login उपलब्ध नहीं है।");
+    return;
+  }
+
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
 
@@ -305,8 +314,15 @@ function adminLogout(){
 }
 
 auth.onAuthStateChanged(user => {
-  const allowed = user && user.uid === ADMIN_UID;
-  document.getElementById("adminPanel").classList.toggle("hidden",!allowed);
+  const allowed = adminMode && user && user.uid === ADMIN_UID;
+
+  document.getElementById("adminLoginBox").classList.toggle(
+    "hidden", !adminMode || !!allowed
+  );
+
+  document.getElementById("adminPanel").classList.toggle(
+    "hidden", !allowed
+  );
 });
 
 function addVariantRow(weight="",price=""){
@@ -418,7 +434,7 @@ function resizeImage(file){
 }
 
 async function saveProduct(){
-  if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
+  if(!adminMode || !auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
     alert("पहले Admin Login करें।");
     return;
   }
@@ -488,7 +504,7 @@ async function saveProduct(){
 }
 
 async function deleteProduct(id){
-  if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
+  if(!adminMode || !auth.currentUser || auth.currentUser.uid !== ADMIN_UID){
     alert("पहले Admin Login करें।");
     return;
   }

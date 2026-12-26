@@ -28,7 +28,7 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 .danger{background:#b3261e}
 .outStock{color:#b3261e;font-weight:bold;margin-top:10px}
 #paymentBox{text-align:center}
-#paymentBox img{width:220px;max-width:90%;height:auto}
+#paymentBox img{width:250px;max-width:90%;height:auto}
 .variantRow{display:flex;gap:6px;align-items:center}
 .variantRow input{min-width:0}
 .billLine{display:flex;justify-content:space-between;gap:10px;margin:8px 0}
@@ -79,9 +79,14 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 
 <div id="paymentBox" class="panel hidden">
 <h3>भुगतान करें</h3>
-<p>पहले नीचे दिए गए QR कोड से भुगतान करें।</p>
-<img src="maa-vashnu-payment-qr.jpg" alt="Payment QR Code">
-<p><b>भुगतान के बाद स्क्रीनशॉट WhatsApp पर भेजें।</b></p>
+<p>नीचे दिए गए Dynamic QR से भुगतान करें।</p>
+
+<img id="dynamicPaymentQR" src="" alt="Dynamic UPI Payment QR">
+
+<p id="qrAmount" class="totalLine"></p>
+<p class="small">UPI ID: 9005594412-1@okbizaxis</p>
+
+<p><b>भुगतान करने के बाद स्क्रीनशॉट WhatsApp पर भेजें।</b></p>
 <button onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
 <p class="small">ऑर्डर भेजने के बाद WhatsApp में अपनी Live Location भी शेयर करें।</p>
 </div>
@@ -147,6 +152,8 @@ const auth = firebase.auth();
 
 const ADMIN_UID = "hW3SWpKC04b129id6h54LaBV9QR2";
 const STORE_WHATSAPP = "919005594412";
+const STORE_UPI_ID = "9005594412-1@okbizaxis";
+const STORE_UPI_NAME = "Maa Vashnu General Store";
 
 const adminMode =
   new URLSearchParams(location.search).get("admin") === "1";
@@ -167,7 +174,6 @@ function getVariants(p){
   return [{weight:p.unit || "1 पीस",price:Number(p.price || 0)}];
 }
 
-// पुराने सामान भी Stock में रहेंगे।
 function isInStock(p){
   return p.inStock !== false;
 }
@@ -216,7 +222,6 @@ function getCartSummary(){
 db.collection("Products").onSnapshot(snapshot => {
   products = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}));
 
-  // अगर सामान No Stock हो जाए तो उसे Cart से हटा दें।
   products.forEach(p => {
     if(!isInStock(p)) delete cart[p.id];
   });
@@ -355,6 +360,7 @@ function renderCart(){
   document.getElementById("grandTotal").textContent = "₹" + bill.total;
 }
 
+/* नया Dynamic UPI QR फीचर */
 function showPayment(){
   const chosen = products.filter(p =>
     isInStock(p) && cart[p.id]?.qty > 0
@@ -365,8 +371,34 @@ function showPayment(){
     return;
   }
 
+  const bill = getCartSummary();
+
+  if(bill.total <= 0){
+    alert("सही बिल राशि नहीं मिली।");
+    return;
+  }
+
+  const upiLink =
+    "upi://pay?pa=" + encodeURIComponent(STORE_UPI_ID) +
+    "&pn=" + encodeURIComponent(STORE_UPI_NAME) +
+    "&am=" + bill.total.toFixed(2) +
+    "&cu=INR" +
+    "&tn=" + encodeURIComponent("Maa Vashnu Store Order");
+
+  const qrURL =
+    "https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=" +
+    encodeURIComponent(upiLink);
+
+  document.getElementById("dynamicPaymentQR").src = qrURL;
+
+  document.getElementById("qrAmount").textContent =
+    "भुगतान की रकम: ₹" + bill.total.toFixed(2);
+
   document.getElementById("paymentBox").classList.remove("hidden");
-  document.getElementById("paymentBox").scrollIntoView({behavior:"smooth"});
+
+  document.getElementById("paymentBox").scrollIntoView({
+    behavior:"smooth"
+  });
 }
 
 function sendOrder(){
@@ -395,6 +427,7 @@ function sendOrder(){
   message += `\nडिलीवरी चार्ज: ₹${bill.deliveryCharge}`;
   message += `\nकुल बिल: ₹${bill.total}`;
   message += "\n\nकृपया मेरा ऑर्डर स्वीकार करें।";
+  message += "\n\nभुगतान करने के बाद अपना Payment Screenshot WhatsApp पर भेजें।";
   message += "\n\nमैं WhatsApp पर अपनी Live Location भी शेयर करूँगा/करूँगी।";
   message += "\n\nहमारी दुकान पर सामान उधार नहीं मिलेगा।";
 
@@ -664,10 +697,8 @@ async function saveProduct(){
     };
 
     if(editingId){
-      // Edit करने पर पुरानी Stock स्थिति सुरक्षित रहेगी।
       await db.collection("Products").doc(editingId).update(data);
     }else{
-      // नया सामान शुरू में Stock में रहेगा।
       data.inStock = true;
       await db.collection("Products").add(data);
     }
@@ -675,7 +706,7 @@ async function saveProduct(){
     clearForm();
 
     document.getElementById("adminMessage").textContent =
-      "सामान सफलतापूर्वक सेव हो गया।";
+           "सामान सफलतापूर्वक सेव हो गया।";
 
   }catch(error){
     document.getElementById("adminMessage").textContent =

@@ -33,6 +33,27 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 .variantRow input{min-width:0}
 .billLine{display:flex;justify-content:space-between;gap:10px;margin:8px 0}
 .totalLine{font-size:19px;font-weight:bold;color:#176b45}
+.paymentOption{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:13px;
+  margin:10px 0;
+  border:1px solid #ccc;
+  border-radius:8px;
+  text-align:left;
+  background:#f8faf8;
+}
+.paymentOption input{
+  width:20px;
+  height:20px;
+  margin:0;
+}
+.paymentOption label{
+  flex:1;
+  font-weight:bold;
+  cursor:pointer;
+}
 @media(max-width:420px){
 .product img{width:70px;height:70px}
 .variantRow{flex-wrap:wrap}
@@ -77,8 +98,28 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 <p class="small">हमारी दुकान पर सामान उधार नहीं मिलेगा।</p>
 </div>
 
+<!-- PAYMENT BOX -->
 <div id="paymentBox" class="panel hidden">
-<h3>भुगतान करें</h3>
+
+<h3>भुगतान का तरीका चुनें</h3>
+
+<div class="paymentOption">
+<input type="radio" name="paymentMethod" id="cashPayment" value="Cash on Delivery" onchange="changePaymentMethod()">
+<label for="cashPayment">Cash on Delivery (घर पर नकद भुगतान)</label>
+</div>
+
+<div class="paymentOption">
+<input type="radio" name="paymentMethod" id="upiPayment" value="UPI Payment" onchange="changePaymentMethod()">
+<label for="upiPayment">UPI Payment (QR Code से भुगतान)</label>
+</div>
+
+<p id="paymentInstruction" class="small">
+कृपया भुगतान का तरीका चुनें।
+</p>
+
+<div id="upiDetails" class="hidden">
+<hr>
+<h3>UPI Payment</h3>
 <p>नीचे दिए गए Dynamic QR से भुगतान करें।</p>
 
 <img id="dynamicPaymentQR" src="" alt="Dynamic UPI Payment QR">
@@ -87,10 +128,22 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 <p class="small">UPI ID: 9005594412-1@okbizaxis</p>
 
 <p><b>भुगतान करने के बाद स्क्रीनशॉट WhatsApp पर भेजें।</b></p>
-<button onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
-<p class="small">ऑर्डर भेजने के बाद WhatsApp में अपनी Live Location भी शेयर करें।</p>
 </div>
 
+<div id="cashDetails" class="hidden">
+<hr>
+<h3>Cash on Delivery</h3>
+<p>आप सामान मिलने पर डिलीवरी के समय नकद भुगतान कर सकते हैं।</p>
+<p id="cashAmount" class="totalLine"></p>
+</div>
+
+<button onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
+
+<p class="small">ऑर्डर भेजने के बाद WhatsApp में अपनी Live Location भी शेयर करें।</p>
+
+</div>
+
+<!-- ADMIN LOGIN -->
 <div id="adminLoginBox" class="panel hidden">
 <h3>Admin Login</h3>
 <input id="adminEmail" type="email" placeholder="Admin Email">
@@ -100,6 +153,7 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 <p id="loginStatus" class="small"></p>
 </div>
 
+<!-- ADMIN PANEL -->
 <div id="adminPanel" class="panel hidden">
 <h3>Admin Panel - सामान मैनेज करें</h3>
 
@@ -136,6 +190,7 @@ button{background:#176b45;color:white;border:0;cursor:pointer;margin:4px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
+
 const firebaseConfig = {
   apiKey: "AIzaSyDWB2WB4mWkCzcSHfS7_8gC835tRW8bQnA",
   authDomain: "maa-vashnu-general-store-8a351.firebaseapp.com",
@@ -162,6 +217,8 @@ let products = [];
 let cart = {};
 let editingId = null;
 let editingImage = "";
+
+let selectedPayment = "";
 
 function safe(value){
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -360,7 +417,8 @@ function renderCart(){
   document.getElementById("grandTotal").textContent = "₹" + bill.total;
 }
 
-/* नया Dynamic UPI QR फीचर */
+/* PAYMENT METHOD */
+
 function showPayment(){
   const chosen = products.filter(p =>
     isInStock(p) && cart[p.id]?.qty > 0
@@ -378,22 +436,6 @@ function showPayment(){
     return;
   }
 
-  const upiLink =
-    "upi://pay?pa=" + encodeURIComponent(STORE_UPI_ID) +
-    "&pn=" + encodeURIComponent(STORE_UPI_NAME) +
-    "&am=" + bill.total.toFixed(2) +
-    "&cu=INR" +
-    "&tn=" + encodeURIComponent("Maa Vashnu Store Order");
-
-  const qrURL =
-    "https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=" +
-    encodeURIComponent(upiLink);
-
-  document.getElementById("dynamicPaymentQR").src = qrURL;
-
-  document.getElementById("qrAmount").textContent =
-    "भुगतान की रकम: ₹" + bill.total.toFixed(2);
-
   document.getElementById("paymentBox").classList.remove("hidden");
 
   document.getElementById("paymentBox").scrollIntoView({
@@ -401,13 +443,72 @@ function showPayment(){
   });
 }
 
+function changePaymentMethod(){
+
+  const cash = document.getElementById("cashPayment").checked;
+  const upi = document.getElementById("upiPayment").checked;
+
+  const bill = getCartSummary();
+
+  document.getElementById("upiDetails").classList.add("hidden");
+  document.getElementById("cashDetails").classList.add("hidden");
+
+  document.getElementById("dynamicPaymentQR").src = "";
+
+  if(cash){
+
+    selectedPayment = "Cash on Delivery";
+
+    document.getElementById("cashDetails").classList.remove("hidden");
+
+    document.getElementById("cashAmount").textContent =
+      "डिलीवरी के समय भुगतान: ₹" + bill.total.toFixed(2);
+
+    document.getElementById("paymentInstruction").textContent =
+      "आप सामान मिलने पर नकद भुगतान कर सकते हैं।";
+
+  }else if(upi){
+
+    selectedPayment = "UPI Payment";
+
+    const upiLink =
+      "upi://pay?pa=" + encodeURIComponent(STORE_UPI_ID) +
+      "&pn=" + encodeURIComponent(STORE_UPI_NAME) +
+      "&am=" + bill.total.toFixed(2) +
+      "&cu=INR" +
+      "&tn=" + encodeURIComponent("Maa Vashnu Store Order");
+
+    const qrURL =
+      "https://api.qrserver.com/v1/create-qr-code/?size=350x350&data=" +
+      encodeURIComponent(upiLink);
+
+    document.getElementById("dynamicPaymentQR").src = qrURL;
+
+    document.getElementById("qrAmount").textContent =
+      "भुगतान की रकम: ₹" + bill.total.toFixed(2);
+
+    document.getElementById("upiDetails").classList.remove("hidden");
+
+    document.getElementById("paymentInstruction").textContent =
+      "QR स्कैन करके UPI से भुगतान करें।";
+  }
+}
+
+/* WHATSAPP ORDER */
+
 function sendOrder(){
+
   const chosen = products.filter(p =>
     isInStock(p) && cart[p.id]?.qty > 0
   );
 
   if(!chosen.length){
     alert("पहले उपलब्ध सामान चुनें।");
+    return;
+  }
+
+  if(!selectedPayment){
+    alert("कृपया Cash on Delivery या UPI Payment चुनें।");
     return;
   }
 
@@ -426,8 +527,20 @@ function sendOrder(){
   message += `\nसामान का बिल: ₹${bill.subtotal}`;
   message += `\nडिलीवरी चार्ज: ₹${bill.deliveryCharge}`;
   message += `\nकुल बिल: ₹${bill.total}`;
+
+  message += `\n\nभुगतान का तरीका: ${selectedPayment}`;
+
+  if(selectedPayment === "UPI Payment"){
+    message += "\nUPI ID: " + STORE_UPI_ID;
+    message += "\n\nमैंने UPI Payment के लिए QR से भुगतान किया है। कृपया भुगतान की पुष्टि करें।";
+    message += "\nPayment Screenshot WhatsApp पर भेजूँगा/भेजूँगी।";
+  }
+
+  if(selectedPayment === "Cash on Delivery"){
+    message += "\n\nमैं सामान मिलने पर Cash on Delivery द्वारा भुगतान करूँगा/करूँगी।";
+  }
+
   message += "\n\nकृपया मेरा ऑर्डर स्वीकार करें।";
-  message += "\n\nभुगतान करने के बाद अपना Payment Screenshot WhatsApp पर भेजें।";
   message += "\n\nमैं WhatsApp पर अपनी Live Location भी शेयर करूँगा/करूँगी।";
   message += "\n\nहमारी दुकान पर सामान उधार नहीं मिलेगा।";
 
@@ -436,6 +549,8 @@ function sendOrder(){
     "_blank"
   );
 }
+
+/* ADMIN LOGIN */
 
 function adminLogin(){
   if(!adminMode){
@@ -484,6 +599,8 @@ auth.onAuthStateChanged(user => {
 
   if(allowed) renderAdminProducts();
 });
+
+/* PRODUCT VARIANTS */
 
 function addVariantRow(weight="",price=""){
   const row = document.createElement("div");
@@ -540,6 +657,8 @@ function editProduct(id){
   document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
 }
 
+/* ADMIN PRODUCTS */
+
 function renderAdminProducts(){
   const box = document.getElementById("adminProducts");
   if(!box) return;
@@ -592,7 +711,7 @@ async function toggleStock(id){
       inStock: !isInStock(p)
     });
   }catch(error){
-    alert("Stock अपडेट नहीं हुआ: " + error.message);
+       alert("Stock अपडेट नहीं हुआ: " + error.message);
   }
 }
 
@@ -706,7 +825,7 @@ async function saveProduct(){
     clearForm();
 
     document.getElementById("adminMessage").textContent =
-           "सामान सफलतापूर्वक सेव हो गया।";
+      "सामान सफलतापूर्वक सेव हो गया।";
 
   }catch(error){
     document.getElementById("adminMessage").textContent =
@@ -736,6 +855,7 @@ async function deleteProduct(id){
 }
 
 clearForm();
+
 </script>
 </body>
-</html>
+</html> 
